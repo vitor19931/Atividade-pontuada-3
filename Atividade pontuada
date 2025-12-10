@@ -1,0 +1,138 @@
+import os
+import time 
+from dataclasses import dataclass
+os.system("cls || clear")
+
+
+vetor_aviao = ["","","",""]
+vetor_assento = ["00","00","00","00"]
+lista_reservas = []
+LIMITE_RESERVAS = 20
+avioes = []
+
+@dataclass
+class Aviao:
+    Numero_aviao: str
+    nome_passageiro: str
+    assento: str = ""
+
+def registrar_numero_aviao():
+    print("\n=== REGISTRO DE NÚMEROS DOS AVIÕES ===")
+    for i in range(4):
+        numero = input(f"Digite o número do avião {i+1}: ")
+        vetor_aviao[i] = numero
+    print("Números dos aviões registrados com sucesso!")
+        
+
+def registrar_assentos():
+    if vetor_aviao[0] == "":
+        print("⚠️ Por favor, registre os números dos aviões antes de registrar os assentos.")
+        return
+    for i in range(4):
+        while True:
+            try:
+                assentos = int(input(f"Digite o número de assentos disponíveis para o avião {vetor_aviao[i]}: "))
+                if assentos < 0:
+                    print("O número de assentos não pode ser negativo. Tente novamente.")
+                else:
+                    vetor_assento[i] = str(assentos)
+                    print(f"Assentos do avião {vetor_aviao[i]} registrados com sucesso!")
+                    break
+            except ValueError:
+                print("Entrada inválida. Digite um número inteiro para os assentos.")
+                continue
+
+
+def reservar_passagem():
+    if len(lista_reservas) >= LIMITE_RESERVAS:
+        print("Limite de reservas atingido.")
+        return
+
+    numero_aviao = input("Digite o número do avião para reservar a passagem: ")
+    assento = input("Digite o número do assento desejado (exemplo: 1A, B2): ")
+    
+    if numero_aviao in vetor_aviao:
+        indice = vetor_aviao.index(numero_aviao)
+        if int(vetor_assento[indice]) > 0:
+            nome_passageiro = input("Digite o nome do passageiro: ")
+            # Registrar reserva
+            reserva = Aviao(Numero_aviao=numero_aviao, nome_passageiro=nome_passageiro, assento=assento)
+            lista_reservas.append(reserva)
+            # Decrementar assentos disponíveis
+            vetor_assento[indice] = str(int(vetor_assento[indice]) - 1)
+            print(f"Passagem reservada com sucesso para {nome_passageiro} no voo {numero_aviao}.")
+            print(f"Assentos restantes no voo {numero_aviao}: {vetor_assento[indice]}")
+        else:
+            print("Não há assentos disponíveis para este avião.")
+    else:
+        print("Número de avião não encontrado. Verifique o registro de voos.")
+            
+def consulta_por_aviao():
+    print("\n--- CONSULTA POR VOO ---")
+    aviao_busca = input("Informe o número do voo que deseja consultar: ")
+    if aviao_busca not in vetor_aviao:
+        print("Voo não encontrado!")
+        return
+    
+    print(f"\n Passageiros do Voo {aviao_busca}:")
+
+    quantidade_encontrada = 0
+    for reserva in lista_reservas:
+        if reserva.Numero_aviao == aviao_busca:
+            print(f" - {reserva.nome_passageiro} | Assento: {reserva.assento}")
+            quantidade_encontrada += 1
+    if quantidade_encontrada == 0:
+        print("Nenhum passageiro encontrado para este voo.")
+        
+
+def consultar_passageiro():
+    nome_passageiro = input("Digite o nome do passageiro para consulta: ")
+    encontrados = [reserva for reserva in lista_reservas if reserva.nome_passageiro.lower() == nome_passageiro.lower()]
+
+    if encontrados:
+        print(f"Voos reservados para {nome_passageiro}:")
+        for reserva in encontrados:
+            print(f"- Voo {reserva.Numero_aviao} | Assento: {reserva.assento}")
+    else:
+        print("Nenhum voo encontrado para este passageiro.")
+    
+    
+
+
+while True:
+    print("\n--- SISTEMA SWEET FLIGHT ---")
+    print("1 - Registrar numero do voo:")
+    print("2 - Registrar assentos disponiveis em cada avião:")
+    print("3 - Reserva passagem:")
+    print("4 - Realizar consulta de voo:")
+    print("5 - Consulta por passageiro:")
+    print("6 - Encerrar.")
+
+    try:
+        opcao = int(input("Digite uma das opções acima: "))
+    except ValueError:
+        print("Opção inválida! Digite somente números")
+        time.sleep(2)
+        os.system("cls|| clear")
+        continue
+
+     
+    match opcao:
+        case 1:
+            registrar_numero_aviao()
+        case 2:
+            registrar_assentos()
+        case 3:
+            reservar_passagem()
+        case 4:
+            consulta_por_aviao()
+        case 5:
+            consultar_passageiro()
+        case 6:
+            print("Encerrando o sistema...😁")
+            break
+        case _:
+            print("Opção inválida! Tente novamente.")
+
+    time.sleep(4)
+    os.system("cls || clear")
